@@ -5,6 +5,8 @@ Julian calendars, written in TypeScript.
 
 A TypeScript port of [VPKSoft/MayanCalendar](https://github.com/VPKSoft/MayanCalendar) (C#/.NET), used by the
 [Mayan Calendar](https://vpksoft.github.io/mayan_calendar/) web app ([source](https://github.com/VPKSoft/mayan_calendar)).
+For .NET, use the [VPKSoft.MayanCalendar](https://www.nuget.org/packages/VPKSoft.MayanCalendar) NuGet package: from
+version 2.0.0 it has the same API as this package, with .NET naming.
 The package ships CommonJS and ES module builds with type declarations and supports Node.js 22 or later and bundlers.
 Its only dependency is [astronomia](https://github.com/commenthol/astronomia) (MIT) for the Julian Day Number
 arithmetic.
@@ -57,7 +59,8 @@ Invalid input throws a `MayanDateError`.
 - Western calendars: `gregorianToJdn`, `jdnToGregorian`, `julianToJdn`, `jdnToJulian`, `calendarDateToJdn`,
   `jdnToCalendarDate`, `jdnToWeekday`, `isLeapYear`, `daysInMonth`, `isValidCalendarDate`, `toEraYear`, `fromEraYear`
 
-Fix compared with the .NET library: the Lord of the Night is counted from the day number (G9 on 0.0.0.0.0).
+Fix compared with the .NET library 1.x: the Lord of the Night is counted from the day number (G9 on 0.0.0.0.0).
+VPKSoft.MayanCalendar 2.0.0 has the same fix.
 
 ## Development
 
