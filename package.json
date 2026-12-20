@@ -1,6 +1,6 @@
 {
     "name": "mayan-calendar",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Conversions between the Maya calendar (Long Count, Tzolk'in, Haab', Lords of the Night) and the proleptic Gregorian and Julian calendars",
     "type": "commonjs",
     "main": "./dist/index.cjs",
