@@ -1,0 +1,83 @@
+name: Lint & Test package
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+    paths-ignore:
+      - "**.md"
+  # No paths filter for pull requests: the develop ruleset requires this workflow's checks, and a
+  # workflow skipped by a paths filter never reports them, so the pull request could not be merged.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run for the previous push. Runs on develop and main
+# always finish, so every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The develop ruleset requires the checks by job name: "Build, lint and type check" and
+# "Test on Node.js <version>" for each matrix version. When you rename a job or change the
+# Node.js versions, update the required status checks in the ruleset too, or merges are blocked.
+jobs:
+  check:
+    name: Build, lint and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Check package exports
+        run: npm run check-exports
+
+  test:
+    name: Test on Node.js ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every Node.js version the package supports (engines.node in package.json)
+        node-version: [22, 24, 26]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test

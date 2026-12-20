@@ -1,0 +1,82 @@
+{
+    "name": "npm-ts-template",
+    "version": "0.0.1",
+    "description": "An npm package template for TypeScript",
+    "type": "commonjs",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.cts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "setup": "node scripts/setup.mjs",
+        "build": "tsdown",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+        "test": "jest",
+        "lint": "biome check",
+        "lint-fix": "biome check --write",
+        "check-exports": "attw --pack . && publint",
+        "verify": "npm run lint && npm run typecheck && npm run build && npm test && npm run check-exports",
+        "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/user/repository.git"
+    },
+    "keywords": [
+        "npm",
+        "package",
+        "template"
+    ],
+    "author": "Your company or name here",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/user/repository/issues"
+    },
+    "homepage": "https://github.com/user/repository#readme",
+    "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.6",
+        "@biomejs/biome": "2.6.11",
+        "@swc/core": "^1.16.31",
+        "@swc/jest": "^0.2.39",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^22.20.8",
+        "jest": "^30.5.2",
+        "publint": "^0.3.25",
+        "tsdown": "^0.23.11",
+        "typescript": "^7.1.2"
+    },
+    "devEngines": {
+        "runtime": {
+            "name": "node",
+            "version": ">=22.18",
+            "onFail": "warn"
+        }
+    },
+    "overrides": {
+        "glob": "^15.0.9",
+        "minimatch": "^11.0.19"
+    },
+    "allowScripts": {
+        "@swc/core": false,
+        "@parcel/watcher": false
+    }
+}

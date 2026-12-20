@@ -1,0 +1,81 @@
+# Checks, builds and tests the package, then publishes it to npm when a GitHub release is published.
+# Publishing uses npm trusted publishing (OIDC): no npm token secret is needed. Configure it once on
+# npmjs.com under the package's Settings > Trusted publishing, pointing to this repository and workflow file.
+# See https://docs.npmjs.com/trusted-publishers
+# The publish job runs in the "npm" environment (Settings > Environments). GitHub creates it on the first
+# run if it doesn't exist, without any protection; add yourself as a required reviewer there to approve
+# every publish before it happens.
+
+name: Publish package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Publish one release at a time, and never cancel a publish that has started
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Check the package is ready to publish
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if [ "$name" = "npm-ts-template" ]; then
+            echo "::error file=package.json::Rename the package: 'npm-ts-template' is the template's placeholder name and is already taken on npm."
+            exit 1
+          fi
+          if [ -n "$RELEASE_TAG" ] && [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "::error file=package.json::Release tag '$RELEASE_TAG' does not match the package.json version '$version'."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run check-exports
+
+  publish-npm:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # Required for npm trusted publishing and provenance
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          registry-url: "https://registry.npmjs.org/"
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish --provenance --access public
